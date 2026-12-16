@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Список заявок</title>
+</head>
+
+<body>
+
+<h1>все заявки</h1>
+
+{% with messages = get_flashed_messages() %}
+    {% for message in messages %}
+        <p>{{ message }}</p>
+    {% endfor %}
+{% endwith %}
+
+<form action="/applications" method="GET">
+
+    <label>Имя участника:</label>
+    <input type="text" name="search" value="{{ search }}">
+
+    <br><br>
+
+    <label>Направление:</label>
+
+    <select name="direction">
+
+        <option value="">все направления</option>
+
+        <option value="Python"
+            {% if direction == "Python" %}selected{% endif %}>
+            Python
+        </option>
+
+        <option value="Web-разработка"
+            {% if direction == "Web-разработка" %}selected{% endif %}>
+            Web-разработка
+        </option>
+
+        <option value="Тестирование"
+            {% if direction == "Тестирование" %}selected{% endif %}>
+            Тестирование
+        </option>
+
+    </select>
+
+    <br><br>
+
+    <label>Возраст:</label>
+
+    <select name="age_filter">
+
+        <option value=""
+            {% if age_filter == "" %}selected{% endif %}>
+            все возрасты
+        </option>
+
+        <option value="under18"
+            {% if age_filter == "under18" %}selected{% endif %}>
+            младше 18 лет
+        </option>
+
+        <option value="18plus"
+            {% if age_filter == "18plus" %}selected{% endif %}>
+            18 лет и старше
+        </option>
+
+    </select>
+
+    <br><br>
+
+    <label>Сортировка:</label>
+
+    <select name="sort">
+
+        <option value="new"
+            {% if sort == "new" %}selected{% endif %}>
+            сначала новые
+        </option>
+
+        <option value="old"
+            {% if sort == "old" %}selected{% endif %}>
+            сначала старые
+        </option>
+
+    </select>
+
+    <br><br>
+
+    <button type="submit">найти</button>
+
+</form>
+
+<form action="/applications" method="GET">
+
+    <button type="submit">показать все</button>
+
+</form>
+
+<hr>
+
+<h3>Текущие параметры поиска:</h3>
+
+<p>
+    Имя:
+    {% if search %}
+        {{ search }}
+    {% else %}
+        не указано
+    {% endif %}
+</p>
+
+<p>
+    Направление:
+    {% if direction %}
+        {{ direction }}
+    {% else %}
+        все направления
+    {% endif %}
+</p>
+
+<p>
+    Возраст:
+    {% if age_filter == "under18" %}
+        младше 18 лет
+    {% elif age_filter == "18plus" %}
+        18 лет и старше
+    {% else %}
+        любой возраст
+    {% endif %}
+</p>
+
+<p>
+    Сортировка:
+    {% if sort == "old" %}
+        сначала старые
+    {% else %}
+        сначала новые
+    {% endif %}
+</p>
+
+<hr>
+
+<p>Найдено заявок: {{ total }}</p>
+
+{% if applications %}
+
+    {% for item in applications %}
+
+        <hr>
+
+        <h3>Заявка №{{ item["id"] }} - {{ item["name"] }}</h3>
+
+        <p>Возраст: {{ item["age"] }}</p>
+
+        <p>Направление: {{ item["direction"] }}</p>
+
+        <p>Цель: {{ item["goal"] }}</p>
+
+        <form action="/delete/{{ item['id'] }}" method="POST"
+              onsubmit="return confirm('Удалить эту заявку?');">
+
+            <button type="submit">Удалить заявку</button>
+
+        </form>
+
+        <a href="/edit/{{ item['id'] }}">Редактировать</a>
+
+    {% endfor %}
+
+{% else %}
+
+    <p>По заданным параметрам заявки не найдены.</p>
+
+{% endif %}
+
+<br>
+
+<a href="/">Вернуться к форме</a>
+
+</body>
+</html>
